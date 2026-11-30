@@ -16,38 +16,38 @@
 @font-face{font-family:"Bebas Neue";src:url("./fonts/bebas-neue.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:0!important}
 html,body{margin:0;padding:0;height:100%;background:#050506;color:#f5f5f2;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none;overflow:hidden}
-body{display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+body{display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:0}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:200}
 #flash.on{opacity:.95}
-#stage{container-type:size;position:relative;width:95%;height:95%;max-width:96vw;max-height:96dvh;display:flex;flex-direction:column;overflow:visible}
-#stickWrap{position:relative;flex:0 0 5.4cqw;width:100%;pointer-events:none;z-index:60;overflow:visible;background:#141416;border:3px solid #4a4a50;border-bottom:none}
+#stage{container-type:size;position:relative;width:100%;height:100dvh;max-width:none;max-height:none;display:flex;flex-direction:column;overflow:visible;padding-top:env(safe-area-inset-top);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left)}
+#stickWrap{position:relative;flex:0 0 auto;height:min(6cqw,12cqh);width:100%;pointer-events:none;z-index:60;overflow:visible;background:#141416;border:3px solid #4a4a50;border-bottom:none}
 #stick{position:absolute;left:0;top:0;width:100%;height:100%;background:repeating-linear-gradient(45deg,#f2f2f0 0 3.4cqw,#0d0d0f 3.4cqw 6.8cqw);border:2px solid #cfcfcf;transform-origin:1.4cqw 100%;transform:rotate(0deg)}
 #hinge{position:absolute;left:0;top:0;width:3.6cqw;height:100%;background:#f2f2f0;border:2px solid #0d0d0f}
-#board{background:#141416;border:3px solid #4a4a50;border-top:none;width:100%;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;touch-action:none;cursor:pointer;position:relative}
-.top{flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-start;padding:1.2cqw 2.8cqw .6cqw;text-align:center;min-height:0;overflow:visible}
-#title{font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(3.6cqw,7cqh);font-weight:700;letter-spacing:.06em;margin-top:.4em;line-height:1.3;padding:.3cqw 1cqw;display:inline-flex;align-items:baseline;justify-content:center;align-self:center;max-width:96%;white-space:nowrap;overflow:visible;color:#f5f5f2}
-#titleText{overflow:visible;white-space:nowrap;line-height:1.3}
+#board{background:#141416;border:3px solid #4a4a50;border-top:none;width:100%;flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,58fr) minmax(0,42fr);overflow:hidden;touch-action:none;cursor:pointer;position:relative}
+.top{container-type:size;display:flex;flex-direction:column;justify-content:space-evenly;padding:1cqh 2.8cqw;text-align:center;min-height:0;overflow:visible}
+#title{font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(6cqw,12cqh);font-weight:700;letter-spacing:.06em;margin-top:.4em;line-height:1.15;padding:.3cqw 1cqw;display:inline-flex;align-items:baseline;justify-content:center;align-self:center;max-width:96%;white-space:nowrap;overflow:visible;color:#f5f5f2}
+#titleText{overflow:visible;white-space:nowrap;line-height:1.15}
 #title,#fps,.cell,#tcWrap,#date{position:relative;z-index:0;overflow:visible}
 #tc,.num,#date,#fps,#titleText{overflow:visible}
 #title.pressing::before,#fps.pressing::before,.cell.pressing::before,#tcWrap.pressing::before,#date.pressing::before{content:"";position:absolute;inset:0;background:#2a2a2e;z-index:-1;pointer-events:none}
 .cell>*{position:relative;z-index:1}
 #tcWrap{padding:.4cqw .5cqw;overflow:visible}
-#tc{font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(14.5cqw,28cqh);font-weight:400;line-height:1.3;letter-spacing:.02em;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";white-space:nowrap;color:#f5f5f2}
+#tc{font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(20cqw,44cqh);font-weight:400;line-height:1.15;letter-spacing:.02em;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";white-space:nowrap;color:#f5f5f2}
 #tc.clock{color:#f5f5f2}
 .subrow{display:flex;justify-content:space-between;align-items:center;gap:1cqw;padding:0 .2cqw;margin-top:.1cqw;overflow:visible}
-#date{line-height:1.3;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(4cqw,8cqh);font-weight:400;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:#e8e8ec;white-space:nowrap}
-#clockBadge{line-height:1.3;display:none;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(1.9cqw,4cqh);font-weight:800;letter-spacing:.1em;color:#0d0d0f;background:#f5f5f2;border:none;padding:.45cqw 1cqw;white-space:nowrap}
+#date{line-height:1.15;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(7cqw,13cqh);font-weight:400;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:#e8e8ec;white-space:nowrap}
+#clockBadge{line-height:1.15;display:none;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(3.4cqw,8cqh);font-weight:800;letter-spacing:.1em;color:#0d0d0f;background:#f5f5f2;border:none;padding:.45cqw 1cqw;white-space:nowrap}
 #clockBadge.on{display:inline-block}
-#fps{line-height:1.3;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(4cqw,8cqh);font-weight:400;letter-spacing:.04em;font-variant-numeric:tabular-nums;padding:.4cqw .8cqw;color:#f5f5f2;white-space:nowrap}
+#fps{line-height:1.15;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(7cqw,13cqh);font-weight:400;letter-spacing:.04em;font-variant-numeric:tabular-nums;padding:.4cqw .8cqw;color:#f5f5f2;white-space:nowrap}
 .hline{height:3px;background:#4a4a50;margin:.5cqw 0 0}
-.bottom{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr 1fr;min-height:0;padding:0 0 .6cqw}
+.bottom{display:grid;grid-template-columns:1fr 1fr 1fr;min-height:0;padding:0 0 .6cqw}
 .cell{container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:3px solid #4a4a50;padding:.6cqw;min-width:0;min-height:0;gap:.4cqw;overflow:visible}
 .cell:last-child{border-right:none}
-.label{font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(11cqw,11cqh);font-weight:400;letter-spacing:.3em;color:#9a9aa2;text-align:center;line-height:1.3;white-space:nowrap}
-.num{overflow:visible;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(54cqw,56cqh);font-weight:400;line-height:1.3;font-variant-numeric:tabular-nums;text-align:center;color:#f5f5f2}
+.label{font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(11cqw,12cqh);font-weight:400;letter-spacing:.3em;color:#9a9aa2;text-align:center;line-height:1.15;white-space:nowrap}
+.num{overflow:visible;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(50cqw,62cqh);font-weight:400;line-height:1.15;font-variant-numeric:tabular-nums;text-align:center;color:#f5f5f2}
 .num.blink{animation:blink .8s ease-in-out infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
-@media (orientation:portrait){#stage{width:96%;height:96%}#stickWrap{flex-basis:8cqw}#tc{font-size:min(14cqw,17cqh)}.num{font-size:min(54cqw,56cqh)}#title{font-size:min(5cqw,4.2cqh)}#date,#fps{font-size:min(5cqw,4.2cqh)}.label{font-size:min(11cqw,11cqh)}#clockBadge{font-size:min(3cqw,2.6cqh)}#hinge{width:4.6cqw}}
+@media (orientation:portrait){#board{grid-template-rows:minmax(0,55fr) minmax(0,45fr)}#stickWrap{height:min(8cqw,12cqh)}#hinge{width:4.6cqw}}
 </style>
 </head>
 <body>
@@ -72,8 +72,8 @@ body{display:flex;align-items:center;justify-content:center;min-height:100dvh;pa
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:300;padding:18px}
 .overlay.open{display:flex}
 .dialog{font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;background:#1c1c1f;color:#f5f5f2;border:3px solid #4a4a50;width:min(520px,94vw);max-height:92dvh;overflow:auto;padding:22px 20px 20px;text-align:center}
-.dialog h2{line-height:1.3;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;margin:0 0 6px;font-size:19px;letter-spacing:.16em;color:#9a9aa2;font-weight:800}
-.dialog .bigval{overflow:visible;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:96px;font-weight:400;line-height:1.3;font-variant-numeric:tabular-nums;margin:8px 0 16px}
+.dialog h2{line-height:1.15;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;margin:0 0 6px;font-size:19px;letter-spacing:.16em;color:#9a9aa2;font-weight:800}
+.dialog .bigval{overflow:visible;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:96px;font-weight:400;line-height:1.15;font-variant-numeric:tabular-nums;margin:8px 0 16px}
 .pmrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pmrow button{font-size:44px;font-weight:800;padding:18px 0;border:3px solid #f5f5f2;background:#f5f5f2;color:#111;cursor:pointer}
 .pmrow button.secondary{background:transparent;color:#f5f5f2;border-color:#55555c}
@@ -90,9 +90,9 @@ body{display:flex;align-items:center;justify-content:center;min-height:100dvh;pa
 #fpsApply{padding:12px 16px;font-size:16px;font-weight:800;border:3px solid #f5f5f2;background:#f5f5f2;color:#111;cursor:pointer;white-space:nowrap}
 #slideTrack{position:relative;height:64px;border:3px solid #55555c;background:#111;margin:16px 0 6px;overflow:hidden;touch-action:none}
 #slideLabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;letter-spacing:.14em;color:#9a9aa2;pointer-events:none;padding-left:64px;white-space:nowrap}
-#slideKnob{position:absolute;left:0;top:0;width:64px;height:100%;background:#f5f5f2;color:#111;font-size:36px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;z-index:1;line-height:1.3}
+#slideKnob{position:absolute;left:0;top:0;width:64px;height:100%;background:#f5f5f2;color:#111;font-size:36px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;z-index:1;line-height:1.15}
 #slideKnob:active{cursor:grabbing}
-.note{font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:13px;color:#9a9aa2;margin-top:10px;line-height:1.3}
+.note{font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:13px;color:#9a9aa2;margin-top:10px;line-height:1.15}
 </style>
 <div class="overlay" id="overlay" aria-hidden="true">
   <div class="dialog" id="dialogNum" style="display:none">
