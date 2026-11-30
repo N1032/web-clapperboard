@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#050506">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CLAPPER">
+<title>Web Clapperboard</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:"Bebas Neue";src:url("./fonts/bebas-neue.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:0!important}
+html,body{margin:0;padding:0;height:100%;background:#050506;color:#f5f5f2;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:200}
+#flash.on{opacity:.95}
+#stage{container-type:size;position:relative;width:95%;height:95%;max-width:96vw;max-height:96dvh;display:flex;flex-direction:column;overflow:visible}
+#stickWrap{position:relative;flex:0 0 5.4cqw;width:100%;pointer-events:none;z-index:60;overflow:visible;background:#141416;border:3px solid #4a4a50;border-bottom:none}
+#stick{position:absolute;left:0;top:0;width:100%;height:100%;background:repeating-linear-gradient(45deg,#f2f2f0 0 3.4cqw,#0d0d0f 3.4cqw 6.8cqw);border:2px solid #cfcfcf;transform-origin:1.4cqw 100%;transform:rotate(0deg)}
+#hinge{position:absolute;left:0;top:0;width:3.6cqw;height:100%;background:#f2f2f0;border:2px solid #0d0d0f}
+#board{background:#141416;border:3px solid #4a4a50;border-top:none;width:100%;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;touch-action:none;cursor:pointer;position:relative}
+.top{flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-start;padding:1.2cqw 2.8cqw .6cqw;text-align:center;min-height:0;overflow:visible}
+#title{font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(3.6cqw,7cqh);font-weight:700;letter-spacing:.06em;margin-top:.4em;line-height:1.3;padding:.3cqw 1cqw;display:inline-flex;align-items:baseline;justify-content:center;align-self:center;max-width:96%;white-space:nowrap;overflow:visible;color:#f5f5f2}
+#titleText{overflow:visible;white-space:nowrap;line-height:1.3}
+#title,#fps,.cell,#tcWrap,#date{position:relative;z-index:0;overflow:visible}
+#tc,.num,#date,#fps,#titleText{overflow:visible}
+#title.pressing::before,#fps.pressing::before,.cell.pressing::before,#tcWrap.pressing::before,#date.pressing::before{content:"";position:absolute;inset:0;background:#2a2a2e;z-index:-1;pointer-events:none}
+.cell>*{position:relative;z-index:1}
+#tcWrap{padding:.4cqw .5cqw;overflow:visible}
+#tc{font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(14.5cqw,28cqh);font-weight:400;line-height:1.3;letter-spacing:.02em;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";white-space:nowrap;color:#f5f5f2}
+#tc.clock{color:#f5f5f2}
+.subrow{display:flex;justify-content:space-between;align-items:center;gap:1cqw;padding:0 .2cqw;margin-top:.1cqw;overflow:visible}
+#date{line-height:1.3;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(4cqw,8cqh);font-weight:400;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:#e8e8ec;white-space:nowrap}
+#clockBadge{line-height:1.3;display:none;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(1.9cqw,4cqh);font-weight:800;letter-spacing:.1em;color:#0d0d0f;background:#f5f5f2;border:none;padding:.45cqw 1cqw;white-space:nowrap}
+#clockBadge.on{display:inline-block}
+#fps{line-height:1.3;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(4cqw,8cqh);font-weight:400;letter-spacing:.04em;font-variant-numeric:tabular-nums;padding:.4cqw .8cqw;color:#f5f5f2;white-space:nowrap}
+.hline{height:3px;background:#4a4a50;margin:.5cqw 0 0}
+.bottom{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr 1fr;min-height:0;padding:0 0 .6cqw}
+.cell{container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:3px solid #4a4a50;padding:.6cqw;min-width:0;min-height:0;gap:.4cqw;overflow:visible}
+.cell:last-child{border-right:none}
+.label{font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(11cqw,11cqh);font-weight:400;letter-spacing:.3em;color:#9a9aa2;text-align:center;line-height:1.3;white-space:nowrap}
+.num{overflow:visible;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:min(54cqw,56cqh);font-weight:400;line-height:1.3;font-variant-numeric:tabular-nums;text-align:center;color:#f5f5f2}
+.num.blink{animation:blink .8s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+@media (orientation:portrait){#stage{width:96%;height:96%}#stickWrap{flex-basis:8cqw}#tc{font-size:min(14cqw,17cqh)}.num{font-size:min(54cqw,56cqh)}#title{font-size:min(5cqw,4.2cqh)}#date,#fps{font-size:min(5cqw,4.2cqh)}.label{font-size:min(11cqw,11cqh)}#clockBadge{font-size:min(3cqw,2.6cqh)}#hinge{width:4.6cqw}}
+</style>
+</head>
+<body>
+<div id="flash"></div>
+<div id="stage">
+  <div id="stickWrap" aria-hidden="true"><div id="stick"></div><div id="hinge"></div></div>
+  <main id="board" aria-label="Clapperboard">
+  <section class="top">
+    <div><span id="title" data-lp="title" role="button" aria-label="Title - long press to edit"><span id="titleText">Title</span></span></div>
+    <div id="tcWrap" data-lp="tc" role="button" aria-label="Timecode - long press to toggle current time"><div id="tc">00:00:00:00</div></div>
+    <div class="subrow"><div id="date" data-lp="date" role="button" aria-label="Date - long press in timecode mode to reset timecode">----/--/--</div><div id="clockBadge">CURRENT TIME</div><div id="fps" data-lp="fps" role="button" aria-label="Frame rate - long press to change">@30</div></div>
+    <div class="hline"></div>
+  </section>
+  <section class="bottom">
+    <div class="cell" data-lp="scene"><div class="label">SCENE</div><div class="num" id="nScene">1</div></div>
+    <div class="cell" data-lp="cut"><div class="label">CUT</div><div class="num" id="nCut">1</div></div>
+    <div class="cell" data-lp="take"><div class="label">TAKE</div><div class="num" id="nTake">1</div></div>
+  </section>
+  </main>
+</div>
+<style>
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:300;padding:18px}
+.overlay.open{display:flex}
+.dialog{font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;background:#1c1c1f;color:#f5f5f2;border:3px solid #4a4a50;width:min(520px,94vw);max-height:92dvh;overflow:auto;padding:22px 20px 20px;text-align:center}
+.dialog h2{line-height:1.3;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;margin:0 0 6px;font-size:19px;letter-spacing:.16em;color:#9a9aa2;font-weight:800}
+.dialog .bigval{overflow:visible;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:96px;font-weight:400;line-height:1.3;font-variant-numeric:tabular-nums;margin:8px 0 16px}
+.pmrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pmrow button{font-size:44px;font-weight:800;padding:18px 0;border:3px solid #f5f5f2;background:#f5f5f2;color:#111;cursor:pointer}
+.pmrow button.secondary{background:transparent;color:#f5f5f2;border-color:#55555c}
+.pmrow button:active{transform:scale(.97)}
+.closebtn{width:100%;margin-top:14px;padding:15px;font-size:18px;font-weight:800;border:3px solid #55555c;background:transparent;color:#f5f5f2;cursor:pointer}
+#titleInput{width:100%;font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:24px;font-weight:700;padding:13px 12px;border:3px solid #55555c;outline:none;user-select:text;-webkit-user-select:text;text-align:center;margin:10px 0 4px;background:#111;color:#fff}
+.fpsgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 6px}
+.fpsgrid button{font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;padding:14px 0;font-size:26px;font-weight:400;letter-spacing:.05em;border:3px solid #55555c;background:transparent;color:#f5f5f2;cursor:pointer;font-variant-numeric:tabular-nums}
+.fpsgrid button.on{background:#f5f5f2;color:#111;border-color:#f5f5f2}
+.fpsgrid button small{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;color:#9a9aa2}
+.fpsgrid button.on small{color:#555}
+.customrow{display:flex;gap:8px;margin-top:12px}
+#fpsCustom{font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;flex:1;font-size:24px;font-weight:400;padding:12px;border:3px solid #55555c;background:#111;color:#fff;text-align:center;user-select:text;-webkit-user-select:text;min-width:0}
+#fpsApply{padding:12px 16px;font-size:16px;font-weight:800;border:3px solid #f5f5f2;background:#f5f5f2;color:#111;cursor:pointer;white-space:nowrap}
+#slideTrack{position:relative;height:64px;border:3px solid #55555c;background:#111;margin:16px 0 6px;overflow:hidden;touch-action:none}
+#slideLabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;letter-spacing:.14em;color:#9a9aa2;pointer-events:none;padding-left:64px;white-space:nowrap}
+#slideKnob{position:absolute;left:0;top:0;width:64px;height:100%;background:#f5f5f2;color:#111;font-size:36px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;z-index:1;line-height:1.3}
+#slideKnob:active{cursor:grabbing}
+.note{font-family:"Bebas Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Hiragino Kaku Gothic StdN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;font-size:13px;color:#9a9aa2;margin-top:10px;line-height:1.3}
+</style>
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="dialog" id="dialogNum" style="display:none">
+    <h2 id="numLabel">SCENE</h2><div class="bigval" id="numVal">1</div>
+    <div class="pmrow"><button id="btnMinus" aria-label="Decrease">−</button><button id="btnPlus" class="secondary" aria-label="Increase">+</button></div>
+    <button class="closebtn" data-close>CLOSE</button>
+  </div>
+  <div class="dialog" id="dialogTitle" style="display:none">
+    <h2>TITLE</h2><input id="titleInput" type="text" placeholder="Title" autocomplete="off">
+    <button class="closebtn" data-close>SAVE &amp; CLOSE</button>
+  </div>
+  <div class="dialog" id="dialogReset" style="display:none">
+    <h2>RESET TIMECODE?</h2><div class="bigval" id="resetTcVal" style="font-size:52px">00:00:00:00</div>
+    <div id="slideTrack"><div id="slideLabel">SLIDE TO RESET &rarr;</div><div id="slideKnob" role="slider" aria-label="Slide to reset" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">&rsaquo;</div></div>
+    <p class="note">Slide the knob all the way to the right to reset the timecode to 00:00:00:00 and stop the timer. SCENE, CUT and TAKE will not change.</p>
+    <button class="closebtn" data-close>CLOSE</button>
+  </div>
+  <div class="dialog" id="dialogFps" style="display:none">
+    <h2>FRAME RATE</h2><div class="fpsgrid" id="fpsGrid"></div>
+    <div class="customrow"><input id="fpsCustom" type="number" step="0.001" min="1" max="240" inputmode="decimal" placeholder="CUSTOM FPS (e.g. 29.97)"><button id="fpsApply">SET</button></div>
+    <p class="note">Tap a preset to apply it instantly. For a custom rate, enter a value and tap SET. Timecode is calculated as non-drop-frame.</p>
+    <button class="closebtn" data-close>CLOSE</button>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const FPS_LIST=[23.976,24,25,29.97,30,50,59.94,60];
+let st={prod:'',scene:1,cut:1,take:1,fps:30,clockMode:false,log:[]};
+try{const s=JSON.parse(localStorage.getItem('web-clapper-v3')||localStorage.getItem('web-clapper-v2')||localStorage.getItem('web-clapper-v1'));if(s)st={...st,...s}}catch(e){}
+if(!(typeof st.fps==='number'&&st.fps>0&&st.fps<=240))st.fps=30;
+let actx=null,running=false,startAt=0,frozenMs=0,popupOpen=false,popupKey=null;
+let timeOffset=0,timeSynced=false;
+function save(){try{localStorage.setItem('web-clapper-v3',JSON.stringify(st))}catch(e){}}
+function fmtFps(f){return (Math.round(f*1000)/1000).toString()}
+function render(){
+ $('#titleText').textContent=(st.prod&&String(st.prod).trim()?String(st.prod).trim():'Title');
+ $('#nScene').textContent=st.scene;$('#nCut').textContent=st.cut;$('#nTake').textContent=st.take;
+ $('#fps').textContent='@'+fmtFps(st.fps);
+ $('#tc').classList.toggle('clock',!!st.clockMode);
+ const b=$('#clockBadge');b.classList.toggle('on',!!st.clockMode);b.textContent=st.clockMode?(timeSynced?'CURRENT TIME - SYNCED':'CURRENT TIME'):'CURRENT TIME';
+ if(popupKey&&['scene','cut','take'].includes(popupKey)){$('#numVal').textContent=st[popupKey];$('#numLabel').textContent={scene:'SCENE',cut:'CUT',take:'TAKE'}[popupKey]}
+}
+function framePart(msInSecond){return Math.floor((msInSecond/1000)*st.fps)}
+function fmtTimer(ms){
+ let totalS=Math.floor(ms/1000);let ff=framePart(ms-totalS*1000);let ss=totalS%60;let mm=Math.floor(totalS/60)%60;let hh=Math.floor(totalS/3600);
+ return [hh,mm,ss,ff].map(v=>String(v).padStart(2,'0')).join(':');
+}
+function fmtClock(d){
+ let ff=framePart(d.getMilliseconds());
+ return [d.getHours(),d.getMinutes(),d.getSeconds(),ff].map(v=>String(v).padStart(2,'0')).join(':');
+}
+function elapsedMs(){return running?(frozenMs+(performance.now()-startAt)):frozenMs}
+function tick(){
+ const now=new Date(Date.now()+timeOffset);
+ $('#date').textContent=now.getFullYear()+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+String(now.getDate()).padStart(2,'0');
+ if(st.clockMode){$('#tc').textContent=fmtClock(now)}
+ else{$('#tc').textContent=fmtTimer(Math.max(0,elapsedMs()))}
+ requestAnimationFrame(tick);
+}
+async function syncTime(){
+ if(location.protocol==='file:')return;
+ try{
+  const t0=Date.now();
+  const res=await fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'});
+  const t1=Date.now();const dh=res.headers.get('Date');if(!dh)return;
+  const server=Date.parse(dh);if(isNaN(server))return;
+  timeOffset=(server+Math.round((t1-t0)/2))-t1;timeSynced=true;render();
+ }catch(e){}
+}
+</script>
+<script>
+function audio(){if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}
+function pip(ctx,t,gain){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=1000;g.gain.setValueAtTime(gain||.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.1)}
+function clapNoise(ctx,t,opt){opt=opt||{};const dur=opt.dur||.12,len=Math.floor(ctx.sampleRate*dur),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);const src=ctx.createBufferSource();src.buffer=buf;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=1200;const g=ctx.createGain();g.gain.value=opt.gain!=null?opt.gain:1;src.connect(f).connect(g).connect(ctx.destination);src.start(t)}
+function flash(){const fl=$('#flash');fl.classList.add('on');setTimeout(()=>fl.classList.remove('on'),120)}
+const REST_DEG=0, OPEN_DEG=-14;
+/* Start: open 140ms (ease-out) -> close 80ms (ease-in). Clap lands at 220ms. */
+/* End: 3x (open 60ms -> close 60ms), closes at 120/300/480ms, then stays closed. */
+const START_CLAP_MS=220, END_CLAPS_MS=[120,300,480], END_TOTAL_MS=720;
+function cancelStick(){const s=$('#stick');if(!s)return null;try{s.getAnimations().forEach(a=>a.cancel())}catch(e){}s.style.transform='rotate('+REST_DEG+'deg)';return s}
+function animStart(){
+ const s=cancelStick();if(!s||!s.animate)return;
+ s.animate([
+  {transform:'rotate(0deg)',offset:0,easing:'cubic-bezier(.2,.7,.3,1)'},
+  {transform:'rotate(-14deg)',offset:140/START_CLAP_MS,easing:'cubic-bezier(.55,0,1,.5)'},
+  {transform:'rotate(0deg)',offset:1,easing:'linear'}
+ ],{duration:START_CLAP_MS,fill:'forwards'});
+}
+function animEnd(){
+ const s=cancelStick();if(!s||!s.animate)return;
+ const T=END_TOTAL_MS,kf=[
+  [0,0,'cubic-bezier(.2,.7,.3,1)'],[60,-14,'cubic-bezier(.55,0,1,.5)'],[120,0,'linear'],[180,0,'cubic-bezier(.2,.7,.3,1)'],
+  [240,-14,'cubic-bezier(.55,0,1,.5)'],[300,0,'linear'],[360,0,'cubic-bezier(.2,.7,.3,1)'],[420,-14,'cubic-bezier(.55,0,1,.5)'],
+  [480,0,'linear'],[720,0,'linear']
+ ];
+ s.animate(kf.map(([ms,deg,ease])=>({transform:'rotate('+deg+'deg)',offset:ms/T,easing:ease})),{duration:T,fill:'forwards'});
+}
+function stopBlink(){$('#nTake').classList.remove('blink')}
+function startBlink(){$('#nTake').classList.add('blink')}
+function doStart(){
+ stopBlink();animStart();
+ /* Sound, flash, vibrate and the timer start all fire at the instant the stick finishes closing (220ms). */
+ try{const ctx=audio(),t=ctx.currentTime+START_CLAP_MS/1000;pip(ctx,t);clapNoise(ctx,t+.02)}catch(e){}
+ setTimeout(()=>{
+  if(!running){running=true;startAt=performance.now()}
+  flash();if(navigator.vibrate)navigator.vibrate(50);
+  try{st.log.unshift({type:'start',s:st.scene,c:st.cut,t:st.take,at:new Date(Date.now()+timeOffset).toISOString()});st.log=st.log.slice(0,50);save()}catch(e){}
+  render();
+ },START_CLAP_MS);
+ render();
+}
+function doEnd(){
+ animEnd();
+ /* Sounds are scheduled on the three closing instants (120/300/480ms). */
+ try{const ctx=audio(),base=ctx.currentTime;clapNoise(ctx,base+END_CLAPS_MS[0]/1000,{dur:.07,gain:.75});clapNoise(ctx,base+END_CLAPS_MS[1]/1000,{dur:.07,gain:.75});const t3=base+END_CLAPS_MS[2]/1000;pip(ctx,t3,1);clapNoise(ctx,t3,{dur:.14,gain:1.15})}catch(e){}
+ /* State changes (timer stop, TAKE+1, blink, flash) fire at the final closing instant. */
+ setTimeout(()=>{
+  if(running){frozenMs=elapsedMs();running=false}
+  st.take++;save();
+  flash();if(navigator.vibrate)navigator.vibrate([30,40,70]);
+  try{st.log.unshift({type:'end',s:st.scene,c:st.cut,t:st.take,at:new Date(Date.now()+timeOffset).toISOString(),tc:fmtTimer(frozenMs)});st.log=st.log.slice(0,50);save()}catch(e){}
+  render();startBlink();
+ },END_CLAPS_MS[2]);
+}
+function toggleClockMode(){st.clockMode=!st.clockMode;save();render();if(navigator.vibrate)navigator.vibrate(30)}
+function openPopup(key){
+ popupOpen=true;popupKey=key;$('#overlay').classList.add('open');$('#overlay').setAttribute('aria-hidden','false');
+ $('#dialogNum').style.display='none';$('#dialogTitle').style.display='none';$('#dialogFps').style.display='none';$('#dialogReset').style.display='none';
+ if(key==='title'){$('#dialogTitle').style.display='block';$('#titleInput').value=st.prod||'';setTimeout(()=>{try{$('#titleInput').focus();$('#titleInput').select()}catch(e){}},60)}
+ else if(key==='fps'){$('#dialogFps').style.display='block';$('#fpsCustom').value='';$('#fpsGrid').innerHTML=FPS_LIST.map(f=>'<button data-fps="'+f+'" class="'+(Math.abs(f-st.fps)<0.0005?'on':'')+'">'+fmtFps(f)+'<small>FPS</small></button>').join('');document.querySelectorAll('#fpsGrid button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();st.fps=parseFloat(b.dataset.fps);save();render();closePopup()})}
+ else if(key==='reset'){$('#dialogReset').style.display='block';$('#resetTcVal').textContent=fmtTimer(Math.max(0,elapsedMs()));resetSlide()}
+ else{$('#dialogNum').style.display='block';render()}
+}
+function closePopup(){if(popupKey==='title'){st.prod=$('#titleInput').value;save()}popupOpen=false;popupKey=null;$('#overlay').classList.remove('open');$('#overlay').setAttribute('aria-hidden','true');render()}
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();closePopup()}));
+$('#overlay').addEventListener('pointerdown',e=>{if(e.target===$('#overlay'))e.stopPropagation()});
+$('#overlay').addEventListener('pointerup',e=>{e.stopPropagation()});
+$('#overlay').addEventListener('click',e=>{e.stopPropagation()});
+$('#btnMinus').onclick=e=>{e.stopPropagation();if(popupKey){st[popupKey]=Math.max(1,st[popupKey]-1);if(popupKey==='take')stopBlink();save();render()}};
+$('#btnPlus').onclick=e=>{e.stopPropagation();if(popupKey){st[popupKey]++;if(popupKey==='take')stopBlink();save();render()}};
+$('#titleInput').addEventListener('input',e=>{st.prod=e.target.value;save();render()});
+$('#fpsApply').onclick=e=>{e.stopPropagation();const v=parseFloat($('#fpsCustom').value);if(!isNaN(v)&&v>0&&v<=240){st.fps=Math.round(v*1000)/1000;save();render();closePopup()}else{alert('Enter a value between 1 and 240 (e.g. 29.97)')}};
+function doResetTimecode(){frozenMs=0;running=false;startAt=0;closePopup();render()}
+let slideDrag=null;
+function resetSlide(){slideDrag=null;const k=$('#slideKnob');if(k){k.style.transform='translateX(0px)';k.setAttribute('aria-valuenow','0')}}
+function slideMax(){const t=$('#slideTrack'),k=$('#slideKnob');return Math.max(0,t.clientWidth-k.offsetWidth)}
+function slideSetX(x){const k=$('#slideKnob'),m=slideMax(),cx=Math.max(0,Math.min(m,x));k.style.transform='translateX('+cx+'px)';k.setAttribute('aria-valuenow',String(m?Math.round(cx/m*100):0));return m?cx/m:0}
+const slideKnobEl=$('#slideKnob');
+slideKnobEl.addEventListener('pointerdown',e=>{e.stopPropagation();slideDrag={id:e.pointerId,startX:e.clientX,cur:0};try{slideKnobEl.setPointerCapture(e.pointerId)}catch(err){}});
+slideKnobEl.addEventListener('pointermove',e=>{if(!slideDrag||e.pointerId!==slideDrag.id)return;e.stopPropagation();slideDrag.cur=slideSetX(e.clientX-slideDrag.startX)});
+slideKnobEl.addEventListener('pointerup',e=>{if(!slideDrag||e.pointerId!==slideDrag.id)return;e.stopPropagation();const r=slideDrag.cur;slideDrag=null;if(r>=0.9){doResetTimecode()}else{resetSlide()}});
+slideKnobEl.addEventListener('pointercancel',()=>{resetSlide()});
+</script>
+<script>
+let tapCount=0,tapTimer=null,lpTimer=null,lpFired=false,lpZone=null,downTarget=null;
+const board=$('#board');
+const stage=$('#stage');
+function clearTapTimer(){if(tapTimer){clearTimeout(tapTimer);tapTimer=null}}
+function registerTap(){
+ if(popupOpen||lpFired)return;tapCount++;
+ if(tapCount===1){tapTimer=setTimeout(()=>{tapCount=0;tapTimer=null;doStart()},280)}
+ else if(tapCount>=2){clearTapTimer();tapCount=0;doEnd()}
+}
+function onDown(e){
+ if(popupOpen)return;lpFired=false;
+ const zoneEl=e.target.closest('[data-lp]');lpZone=zoneEl?zoneEl.dataset.lp:null;downTarget=zoneEl||null;
+ if(downTarget)downTarget.classList.add('pressing');
+ if(lpZone){lpTimer=setTimeout(()=>{lpFired=true;if(downTarget)downTarget.classList.remove('pressing');clearTapTimer();tapCount=0;if(lpZone==='tc'){toggleClockMode()}else if(lpZone==='date'){if(!st.clockMode)openPopup('reset')}else{openPopup(lpZone)}},550)}
+ try{audio()}catch(err){}
+}
+function endPointer(e){
+ if(lpTimer){clearTimeout(lpTimer);lpTimer=null}
+ if(downTarget)downTarget.classList.remove('pressing');
+ if(popupOpen){lpFired=false;return}
+ if(lpFired){lpFired=false;lpZone=null;return}
+ registerTap();lpZone=null;
+}
+board.addEventListener('pointerdown',onDown);
+board.addEventListener('pointerup',endPointer);
+board.addEventListener('pointercancel',()=>{if(lpTimer)clearTimeout(lpTimer);if(downTarget)downTarget.classList.remove('pressing');lpFired=false});
+/* Taps on the stick area also trigger the clapper (anywhere on the stage except popups) */
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('#board'))return;if(popupOpen)return;try{audio()}catch(err){}});
+stage.addEventListener('pointerup',e=>{if(e.target.closest('#board'))return;if(popupOpen||lpFired)return;registerTap()});
+board.addEventListener('contextmenu',e=>e.preventDefault());
+stage.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+ const isSpace=e.code==='Space'||e.key===' ';const isEnter=e.code==='Enter'||e.key==='Enter';
+ if(!isSpace&&!isEnter)return;
+ const a=document.activeElement;const typing=a&&((a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT')||a.isContentEditable);
+ if(typing||popupOpen)return;e.preventDefault();if(e.repeat)return;
+ if(isSpace)doStart();else doEnd();
+});
+window.addEventListener('online',()=>{syncTime()});
+render();tick();syncTime();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+ window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})});
+}
+</script>
+</body>
+</html>
